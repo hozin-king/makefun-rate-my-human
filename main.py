@@ -140,7 +140,20 @@ def get_entry():
     return line
 
 
+def self_test():
+    """Silent self-test: every candidate must clear the gate, the pick
+    must be deterministic, and the shipped ENTRY must be the pick.
+    Runs before printing so a broken table fails loudly instead of
+    shipping a line the gate would reject."""
+    for key, line in LINES.items():
+        assert valid_entry(line), f"candidate {key} fails the gate: {line!r}"
+    assert pick() == "allcaps", f"pick drifted: {pick()!r}"
+    assert LINES[pick()] == ENTRY
+    assert len(ENTRY) == 150
+
+
 def main():
+    self_test()
     line = get_entry()
     print(line)
     # The bounty scores /output/entry.txt, so write the same line there too
